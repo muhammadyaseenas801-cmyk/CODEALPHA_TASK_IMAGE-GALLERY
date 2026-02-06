@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeAlpha Internship - Image Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .internship-badge {
+            display: inline-block;
+            background: linear-gradient(to right, #6c5ce7, #00b894);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        
+        /* NAVIGATION */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+        
+        .tab-btn {
+            padding: 12px 30px;
+            border: none;
+            background: #6c5ce7;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: #00b894;
+            transform: translateY(-3px);
+        }
+        
+        /* SECTIONS */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .section-title {
+            text-align: center;
+            margin: 30px 0;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        /* GALLERY - 8 IMAGES */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        @media (max-width: 1200px) {
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 480px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* IMAGE CARD */
+        .image-card {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            height: 250px;
+            background: #2d3436;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* YAHAN SAB IMAGE TAGS HAIN */
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        
+        .image-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+        
+        .image-card:hover .image-overlay {
+            transform: translateY(0);
+        }
+        
+        /* DOWNLOAD BUTTON */
+        .download-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            color: #2d3436;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        
+        .image-card:hover .download-btn {
+            opacity: 1;
+        }
+        
+        .download-btn:hover {
+            background: #00b894;
+            color: white;
+        }
+        
+        /* LIGHTBOX */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox-img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+        
+        .close {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            font-size: 30px;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        
+        .prev-btn { left: 30px; }
+        .next-btn { right: 30px; }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CodeAlpha Image Gallery</h1>
+            <p>Frontend Development Internship Task</p>
+            <div class="internship-badge">
+                Task 1: Image Gallery with Download Feature
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="nature">Nature (8)</button>
+            <button class="tab-btn" data-tab="cities">Cities (8)</button>
+            <button class="tab-btn" data-tab="tech">Technology (8)</button>
+            <button class="tab-btn" data-tab="travel">Travel (8)</button>
+            <button class="tab-btn" data-tab="art">Art (8)</button>
+        </div>
+        
+        <!-- SECTION 1: NATURE - 8 IMAGES -->
+        <section id="nature" class="section active">
+            <h2 class="section-title">🌿 Nature Gallery (8 Images)</h2>
+            
+            <div class="gallery-grid">
+                <!-- IMAGE 1 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (1).jpg" alt="Nature Photo 1" data-download="nature1.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 1</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 2 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (2).jpg" alt="Nature Photo 2" data-download="nature2.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 2</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 3 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (3).jpg" alt="Nature Photo 3" data-download="nature3.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 3</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 4 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (4).jpg" alt="Nature Photo 4" data-download="nature4.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 4</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 5 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (5).jpg" alt="Nature Photo 5" data-download="nature5.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 5</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 6 -->
+                <div class="image-card">
+                    <img src="images/nature images/download (6).jpg" alt="Nature Photo 6" data-download="nature6.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 6</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 7 -->
+                <div class="image-card">
+                    <img src="images/nature images/7.jpg" alt="Nature Photo 7" data-download="nature7.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 7</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- IMAGE 8 -->
+                <div class="image-card">
+                    <img src="images/nature images/8.jpg" alt="Nature Photo 8" data-download="nature8.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Nature Image 8</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECTION 2: CITIES - 8 IMAGES -->
+        <section id="cities" class="section">
+            <h2 class="section-title">🏙️ City Gallery (8 Images)</h2>
+            
+            <div class="gallery-grid">
+                <!-- CITY IMAGE 1 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (1).jpg" alt="City Photo 1" data-download="city1.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 1</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 2 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (2).jpg" alt="City Photo 2" data-download="city2.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 2</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 3 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (3).jpg" alt="City Photo 3" data-download="city3.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 3</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 4 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (4).jpg" alt="City Photo 4" data-download="city4.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 4</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 5 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (5).jpg" alt="City Photo 5" data-download="city5.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 5</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 6 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/download (6).jpg" alt="City Photo 6" data-download="city6.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 6</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 7 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/7.jpg" alt="City Photo 7" data-download="city7.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 7</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- CITY IMAGE 8 -->
+                <div class="image-card">
+                    <img src="images/CITY IMAGES/8.jpg" alt="City Photo 8" data-download="city8.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>City Image 8</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECTION 3: TECHNOLOGY - 8 IMAGES -->
+        <section id="tech" class="section">
+            <h2 class="section-title">💻 Technology Gallery (8 Images)</h2>
+            
+            <div class="gallery-grid">
+                <!-- TECH IMAGE 1 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (1).jpg" alt="Tech Photo 1" data-download="tech1.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 1</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 2 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (2).jpg" alt="Tech Photo 2" data-download="tech2.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 2</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 3 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (3).jpg" alt="Tech Photo 3" data-download="tech3.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 3</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 4 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (4).jpg" alt="Tech Photo 4" data-download="tech4.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 4</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 5 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (5).jpg" alt="Tech Photo 5" data-download="tech5.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 5</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 6 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/download (6).jpg" alt="Tech Photo 6" data-download="tech6.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 6</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 7 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/7.jpg" alt="Tech Photo 7" data-download="tech7.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 7</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TECH IMAGE 8 -->
+                <div class="image-card">
+                    <img src="images/TECHNOLOGY IMAGES/8.jpg" alt="Tech Photo 8" data-download="tech8.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Tech Image 8</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECTION 4: TRAVEL - 8 IMAGES -->
+        <section id="travel" class="section">
+            <h2 class="section-title">✈️ Travel Gallery (8 Images)</h2>
+            
+            <div class="gallery-grid">
+                <!-- TRAVEL IMAGE 1 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/1.jpg" alt="Travel Photo 1" data-download="travel1.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 1</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 2 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/2.jpg" alt="Travel Photo 2" data-download="travel2.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 2</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 3 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/3.jpg" alt="Travel Photo 3" data-download="travel3.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 3</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 4 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/4.jpg" alt="Travel Photo 4" data-download="travel4.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 4</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 5 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/5.jpg" alt="Travel Photo 5" data-download="travel5.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 5</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 6 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/6.jpg" alt="Travel Photo 6" data-download="travel6.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 6</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 7 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/7.jpg" alt="Travel Photo 7" data-download="travel7.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 7</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- TRAVEL IMAGE 8 -->
+                <div class="image-card">
+                    <img src="images/TRAVEL IMAGES/8.jpg" alt="Travel Photo 8" data-download="travel8.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Travel Image 8</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECTION 5: ART - 8 IMAGES -->
+        <section id="art" class="section">
+            <h2 class="section-title">🎨 Art Gallery (8 Images)</h2>
+            
+            <div class="gallery-grid">
+                <!-- ART IMAGE 1 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/download (1).jpg" alt="Art Photo 1" data-download="art1.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 1</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 2 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/2.jpg" alt="Art Photo 2" data-download="art2.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 2</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 3 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/3.jpg" alt="Art Photo 3" data-download="art3.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 3</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 4 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/4.jpg" alt="Art Photo 4" data-download="art4.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 4</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 5 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/5.jpg" alt="Art Photo 5" data-download="art5.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 5</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 6 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/6.jpg" alt="Art Photo 6" data-download="art6.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 6</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 7 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/7.jpg" alt="Art Photo 7" data-download="art7.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 7</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+                
+                <!-- ART IMAGE 8 -->
+                <div class="image-card">
+                    <img src="images/ARTS IMAGES/8.jpg" alt="Art Photo 8" data-download="art8.jpg">
+                    <button class="download-btn" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="image-overlay">
+                        <div>Art Image 8</div>
+                        <small>Click to view • Hover to download</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- LIGHTBOX -->
+        <div id="lightbox" class="lightbox">
+            <span class="close">&times;</span>
+            <button class="nav-btn prev-btn">❮</button>
+            <img class="lightbox-img" src="" alt="Lightbox Image">
+            <button class="nav-btn next-btn">❯</button>
+        </div>
+        
+        <footer>
+            <p>CodeAlpha Internship Project | Frontend Development Task 1: Image Gallery</p>
+            <p>Total Images: 40 (8 per section × 5 sections)</p>
+        </footer>
+    </div>
+
+    <script>
+        // TAB NAVIGATION
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const sections = document.querySelectorAll('.section');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // LIGHTBOX
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.querySelector('.lightbox-img');
+        const closeBtn = document.querySelector('.close');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        const imageCards = document.querySelectorAll('.image-card');
+        const downloadBtns = document.querySelectorAll('.download-btn');
+        
+        let currentIndex = 0;
+        let allImages = [];
+        
+        // COLLECT ALL IMAGES
+        imageCards.forEach((card, index) => {
+            const img = card.querySelector('img');
+            allImages.push({
+                src: img.src,
+                alt: img.alt,
+                download: img.getAttribute('data-download')
+            });
+            
+            card.addEventListener('click', () => {
+                currentIndex = index;
+                openLightbox();
+            });
+        });
+        
+        function openLightbox() {
+            lightbox.style.display = 'flex';
+            updateLightboxImage();
+        }
+        
+        function updateLightboxImage() {
+            lightboxImg.src = allImages[currentIndex].src;
+            lightboxImg.alt = allImages[currentIndex].alt;
+        }
+        
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+        }
+        
+        function showPrev() {
+            currentIndex = (currentIndex - 1 + allImages.length) % allImages.length;
+            updateLightboxImage();
+        }
+        
+        function showNext() {
+            currentIndex = (currentIndex + 1) % allImages.length;
+            updateLightboxImage();
+        }
+        
+        // DOWNLOAD FUNCTION
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.href = allImages[currentIndex].src;
+            link.download = allImages[currentIndex].download || 'image.jpg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Show notification
+            showNotification('Image downloaded successfully!');
+        }
+        
+        // ADD DOWNLOAD FUNCTION TO ALL DOWNLOAD BUTTONS
+        downloadBtns.forEach((btn, index) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentIndex = index;
+                downloadImage();
+            });
+        });
+        
+        // LIGHTBOX DOWNLOAD (Press D key)
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'd' || e.key === 'D') {
+                    downloadImage();
+                }
+            }
+        });
+        
+        // EVENT LISTENERS
+        closeBtn.addEventListener('click', closeLightbox);
+        prevBtn.addEventListener('click', showPrev);
+        nextBtn.addEventListener('click', showNext);
+        
+        // KEYBOARD NAVIGATION
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') showPrev();
+                if (e.key === 'ArrowRight') showNext();
+            }
+        });
+        
+        // CLOSE LIGHTBOX WHEN CLICKING OUTSIDE
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        
+        // NOTIFICATION FUNCTION
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #00b894;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // ADD NOTIFICATION ANIMATION
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        console.log('CodeAlpha Image Gallery Loaded! Total Images: ' + allImages.length);
+    </script>
+</body>
+</html>
